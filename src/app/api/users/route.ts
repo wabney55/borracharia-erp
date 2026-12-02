@@ -3,11 +3,12 @@ import { hash } from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, userCanManage, userCanSeeAllBranches } from "@/lib/session";
+import { isPasswordValid, PASSWORD_POLICY_MESSAGE } from "@/lib/password-policy";
 
 const userSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().email().max(160),
-  password: z.string().min(10).max(100),
+  password: z.string().refine(isPasswordValid, { message: PASSWORD_POLICY_MESSAGE }),
   role: z.enum(["GENERAL_MANAGER", "BRANCH_MANAGER", "ATTENDANT", "STOCKKEEPER", "FINANCE"]),
   branchIds: z.array(z.string().uuid()).min(1),
 });
@@ -29,7 +30,10 @@ export async function POST(request: Request) {
   if (!actor) return NextResponse.json({ error: "Sessão expirada." }, { status: 401 });
   if (!userCanManage(actor)) return NextResponse.json({ error: "Você não tem permissão para cadastrar usuários." }, { status: 403 });
   const parsed = userSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Preencha os campos corretamente. A senha deve ter ao menos 10 caracteres." }, { status: 400 });
+  if (!parsed.success) {
+    const invalidPassword = parsed.error.issues.some((issue) => issue.path[0] === "password");
+    return NextResponse.json({ error: invalidPassword ? PASSWORD_POLICY_MESSAGE : "Preencha os campos corretamente." }, { status: 400 });
+  }
   const input = parsed.data;
   const branchScope = userCanSeeAllBranches(actor) ? undefined : { id: { in: actor.branches.map(({ branch }) => branch.id) } };
   const accessibleBranches = await prisma.branch.findMany({ where: { companyId: actor.companyId, id: { in: input.branchIds }, deletedAt: null, status: "ACTIVE", ...(branchScope ?? {}) }, select: { id: true } });

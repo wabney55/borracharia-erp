@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { Check, ChevronDown, CirclePlus, Eye, EyeOff, LoaderCircle, Mail, Search, Shield, ToggleLeft, ToggleRight, UsersRound, X } from "lucide-react";
+import { isPasswordValid, PASSWORD_POLICY_MESSAGE } from "@/lib/password-policy";
 
 type Branch = { id: string; name: string; code: string; status: "ACTIVE" | "INACTIVE" };
 type TeamUser = { id: string; name: string; email: string; role: string; status: "ACTIVE" | "INACTIVE"; lastLoginAt: Date | string | null; branches: { branch: { id: string; name: string } }[] };
@@ -28,6 +29,7 @@ export function TeamWorkspace({ initialUsers, branches, canManage, isSuperAdmin 
 
   async function createUser(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    if (!isPasswordValid(draft.password)) { setBusy(false); setError(PASSWORD_POLICY_MESSAGE); return; }
     try {
       const response = await fetch("/api/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
       const result = await response.json();
@@ -57,7 +59,7 @@ export function TeamWorkspace({ initialUsers, branches, canManage, isSuperAdmin 
     {formOpen && <div className="modal-backdrop"><section className="modal-card modal-card-team" role="dialog" aria-modal="true" aria-labelledby="team-form-title"><div className="modal-heading"><div><span className="panel-kicker">ACESSO AO SISTEMA</span><h2 id="team-form-title">Novo usuário</h2><p>Defina o perfil e as unidades que ele poderá acessar.</p></div><button className="icon-button" onClick={() => setFormOpen(false)} aria-label="Fechar"><X size={19} /></button></div><form onSubmit={createUser} className="modal-form">
       <label className="form-field"><span>Nome completo <i>*</i></span><input required value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} placeholder="Nome do usuário" maxLength={120} /></label>
       <label className="form-field"><span>E-mail de acesso <i>*</i></span><div className="form-input-icon"><Mail size={15} /><input required type="email" value={draft.email} onChange={(event) => setDraft((current) => ({ ...current, email: event.target.value }))} placeholder="nome@empresa.com.br" maxLength={160} /></div></label>
-      <label className="form-field"><span>Senha inicial <i>*</i></span><div className="form-input-icon"><input required type={showPassword ? "text" : "password"} minLength={10} maxLength={100} value={draft.password} onChange={(event) => setDraft((current) => ({ ...current, password: event.target.value }))} placeholder="Mínimo de 10 caracteres" /><button type="button" className="icon-button" onClick={() => setShowPassword(!showPassword)} aria-label="Mostrar ou ocultar senha">{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></label>
+      <label className="form-field"><span>Senha inicial <i>*</i></span><div className="form-input-icon"><input required type={showPassword ? "text" : "password"} minLength={8} maxLength={100} value={draft.password} onChange={(event) => setDraft((current) => ({ ...current, password: event.target.value }))} placeholder="8 caracteres, uma letra, sem 123 ou 321" /><button type="button" className="icon-button" onClick={() => setShowPassword(!showPassword)} aria-label="Mostrar ou ocultar senha">{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></label>
       <label className="form-field"><span>Perfil de acesso <i>*</i></span><div className="select-wrap"><select value={draft.role} onChange={(event) => setDraft((current) => ({ ...current, role: event.target.value as Role }))}>{roleOptions.map((role) => <option key={role} value={role}>{roleNames[role]}</option>)}</select><ChevronDown size={15} /></div></label>
       <fieldset className="branch-checks"><legend>Unidades autorizadas <i>*</i></legend><div className="branch-check-list">{branches.filter((branch) => branch.status === "ACTIVE").map((branch) => <label key={branch.id} className="branch-check"><input type="checkbox" checked={draft.branchIds.includes(branch.id)} onChange={() => toggleBranch(branch.id)} /><span className="custom-check"><Check size={12} /></span><span><b>{branch.name}</b><small>{branch.code}</small></span></label>)}</div></fieldset>
       {error && <div className="form-error" role="alert">{error}</div>}<div className="modal-actions"><button type="button" className="button button-quiet" onClick={() => setFormOpen(false)}>Cancelar</button><button type="submit" className="button button-primary" disabled={busy}>{busy ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />}Cadastrar usuário</button></div>

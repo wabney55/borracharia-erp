@@ -3,17 +3,18 @@ import { compare, hash } from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, issueSessionCookie } from "@/lib/session";
+import { isPasswordValid, PASSWORD_POLICY_MESSAGE } from "@/lib/password-policy";
 
 const passwordSchema = z.object({
   currentPassword: z.string().min(1).max(200),
-  newPassword: z.string().min(12).max(100),
+  newPassword: z.string().refine(isPasswordValid, { message: PASSWORD_POLICY_MESSAGE }),
 }).refine((value) => value.currentPassword !== value.newPassword, { path: ["newPassword"], message: "A nova senha precisa ser diferente da atual." });
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sessão expirada." }, { status: 401 });
   const parsed = passwordSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "A nova senha deve ter pelo menos 12 caracteres e ser diferente da atual." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? PASSWORD_POLICY_MESSAGE }, { status: 400 });
   if (!(await compare(parsed.data.currentPassword, user.passwordHash))) return NextResponse.json({ error: "A senha atual não confere." }, { status: 401 });
   const passwordHash = await hash(parsed.data.newPassword, 12);
   const updated = await prisma.$transaction(async (tx) => {

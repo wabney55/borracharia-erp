@@ -2,6 +2,7 @@ import "dotenv/config";
 import { hash } from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { isPasswordValid, PASSWORD_POLICY_MESSAGE } from "../src/lib/password-policy";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
@@ -30,7 +31,7 @@ async function main() {
   });
 
   const initialPassword = process.env.INITIAL_ADMIN_PASSWORD;
-  if (!initialPassword || initialPassword.length < 12) throw new Error("Defina INITIAL_ADMIN_PASSWORD com pelo menos 12 caracteres antes de iniciar o sistema.");
+  if (!initialPassword || !isPasswordValid(initialPassword)) throw new Error(`Defina INITIAL_ADMIN_PASSWORD com uma senha válida. ${PASSWORD_POLICY_MESSAGE}`);
   const passwordHash = await hash(initialPassword, 12);
   await prisma.user.upsert({
     where: { companyId_email: { companyId: company.id, email: "admin@borracharia.local" } },

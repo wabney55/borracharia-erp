@@ -26,7 +26,7 @@ Ainda faltam pagamentos parciais, sangria e suprimento de caixa, estornos de ven
 
 1. Instale Docker Desktop com suporte a Docker Compose e reserve um IP fixo para o computador servidor na rede local.
 2. Copie `.env.example` para `.env` (`Copy-Item .env.example .env` no PowerShell).
-3. Preencha `POSTGRES_PASSWORD` com uma senha alfanumérica longa, `SESSION_SECRET` com uma chave aleatória de pelo menos 32 caracteres e `INITIAL_ADMIN_PASSWORD` com a senha inicial escolhida (mínimo de 12 caracteres). Mantenha a senha do PostgreSQL sem `@`, `:`, `/` ou `?`, pois ela compõe a URL interna do banco.
+3. Preencha `POSTGRES_PASSWORD` com uma senha alfanumérica longa, `SESSION_SECRET` com uma chave aleatória de pelo menos 32 caracteres e `INITIAL_ADMIN_PASSWORD` com uma senha inicial que tenha ao menos 8 caracteres, uma letra e nenhum número em sequência (como `123` ou `321`). Mantenha a senha do PostgreSQL sem `@`, `:`, `/` ou `?`, pois ela compõe a URL interna do banco.
 4. Configure `BACKUP_DIR` para uma pasta em outro disco ou dispositivo de armazenamento. Por exemplo, no Windows: `BACKUP_DIR=D:/Borracharia/Backups`. Permita esse caminho nas configurações do Docker Desktop.
 5. Abra um terminal nesta pasta e execute:
 
@@ -38,7 +38,7 @@ Ainda faltam pagamentos parciais, sangria e suprimento de caixa, estornos de ven
 
 6. No computador servidor, consulte o endereço IPv4 com `ipconfig`. Em outro aparelho da mesma rede, abra `http://IP-DO-SERVIDOR:3000` (ou a porta definida em `APP_PORT`). Libere essa porta na rede local do Windows, sem encaminhá-la para a internet.
 
-O acesso inicial usa o e-mail `admin@borracharia.local` e o valor definido em `INITIAL_ADMIN_PASSWORD`. Na primeira entrada, o sistema exige que você defina uma senha pessoal com pelo menos 12 caracteres.
+O acesso inicial usa o e-mail `admin@borracharia.local` e o valor definido em `INITIAL_ADMIN_PASSWORD`. Na primeira entrada, o sistema exige que você defina uma senha pessoal com ao menos 8 caracteres, uma letra e nenhum número em sequência (como `123` ou `321`).
 
 ## Instalação neste computador sem Docker
 
@@ -89,7 +89,7 @@ O projeto usa PostgreSQL e pode ser publicado como aplicação Next.js na Vercel
 
 1. Importe o repositório `wabney55/borracharia-erp` na Vercel e mantenha o framework Next.js e a pasta raiz do projeto.
 2. Crie ou conecte um banco PostgreSQL gerenciado. O Prisma CLI usa `DATABASE_URL` como conexão direta para migrações; se o provedor separar URLs, coloque a direta em `DIRECT_URL`. Para o app, configure a URL agrupada do provedor em `DATABASE_URL_POOLED`; o projeto a prioriza em produção e usa `DATABASE_URL` como alternativa. No Prisma Postgres da Vercel, a integração fornece `DATABASE_URL` direta e `DATABASE_URL_POOLED` agrupada. Cadastre as variáveis em **Production**, **Preview** e **Development** conforme cada ambiente.
-3. Configure também `SESSION_SECRET` (chave aleatória com pelo menos 32 caracteres), `INITIAL_ADMIN_PASSWORD` (senha inicial com pelo menos 12 caracteres), `COOKIE_SECURE=true` e `FISCAL_CERTIFICATE_ENCRYPTION_KEY` (chave aleatória de 32 bytes em Base64). Para gerar cada chave separadamente no PowerShell, use `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`. Guarde os segredos no painel da Vercel, nunca no GitHub.
+3. Configure também `SESSION_SECRET` (chave aleatória com pelo menos 32 caracteres), `INITIAL_ADMIN_PASSWORD` (senha inicial com ao menos 8 caracteres, uma letra e sem números em sequência como `123` ou `321`), `COOKIE_SECURE=true` e `FISCAL_CERTIFICATE_ENCRYPTION_KEY` (chave aleatória de 32 bytes em Base64). Para gerar cada chave separadamente no PowerShell, use `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`. Guarde os segredos no painel da Vercel, nunca no GitHub.
 4. Após configurar o banco, aplique as migrações com `npm run db:deploy` apontando `DIRECT_URL` para o banco remoto. Não use `db:migrate` no banco de produção. Em um banco novo e vazio, execute `npm run db:seed` uma única vez para criar a empresa, a matriz e o administrador inicial. O seed usa `INITIAL_ADMIN_PASSWORD` e não redefine a senha de um administrador que já exista.
 5. Faça o deploy e confira os registros de build e de execução no painel da Vercel.
 
