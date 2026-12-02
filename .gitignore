@@ -8,3 +8,7 @@ src/generated/prisma/
 backups/
 *.log
 .local-data/
+*.pfx
+*.p12
+*.pem
+*.key

@@ -6,3 +6,9 @@ node_modules/
 src/generated/
 backups/
 *.log
+.local-data/
+.npm-cache/
+*.pfx
+*.p12
+*.pem
+*.key
