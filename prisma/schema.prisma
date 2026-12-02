@@ -100,6 +100,7 @@ model Company {
   auditLogs       AuditLog[]
   expenses        Expense[]
   settings        SystemSetting[]
+  fiscalCertificate FiscalCertificate?
 }
 
 model Branch {
@@ -613,4 +614,15 @@ model SystemSetting {
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
 
   @@unique([companyId, key])
+}
+
+model FiscalCertificate {
+  companyId             String   @id @db.Uuid
+  certificateCiphertext Bytes
+  certificateIv         Bytes
+  certificateTag        Bytes
+  certificateName       String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  company               Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
 }

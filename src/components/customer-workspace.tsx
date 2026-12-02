@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CirclePlus, LoaderCircle, Mail, MapPin, Pencil, Phone, Search, ShieldCheck, Trash2, UserRound, X } from "lucide-react";
 
 type Customer = { id: string; name: string; taxId: string | null; phone: string | null; whatsapp: string | null; email: string | null; city: string | null; state: string | null; isGeneric: boolean; notes: string | null; postalCode: string | null; street: string | null; number: string | null; district: string | null };
-type Draft = Omit<Customer, "id" | "isGeneric">;
+type Draft = { [Key in Exclude<keyof Customer, "id" | "isGeneric">]: string };
 const blank: Draft = { name: "", taxId: "", phone: "", whatsapp: "", email: "", city: "", state: "", notes: "", postalCode: "", street: "", number: "", district: "" };
 
 export function CustomerWorkspace({ initialCustomers, canManage }: { initialCustomers: Customer[]; canManage: boolean }) {
