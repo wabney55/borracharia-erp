@@ -66,7 +66,7 @@ O executável `cloudflared` fica em `.local-data/cloudflared`, pasta ignorada pe
 ### Testar com um endereço temporário
 
 1. Faça a instalação local descrita acima e deixe o PostgreSQL ativo.
-2. Execute `iniciar-erp-producao.cmd` e aguarde a compilação. Essa versão roda em `http://localhost:3001`, separada do servidor de desenvolvimento na porta 3000, e usa cookies seguros para acesso HTTPS.
+2. Execute `iniciar-erp-producao.cmd` e aguarde a atualização das migrações e a compilação. Essa versão roda em `http://localhost:3001`, separada do servidor de desenvolvimento na porta 3000, e usa cookies seguros para acesso HTTPS.
 3. Em outra janela, execute `iniciar-tunel-teste.cmd`. O Cloudflare mostrará um endereço temporário `trycloudflare.com`; ele muda quando o túnel é encerrado. Mantenha abertas as janelas do ERP e do túnel.
 
 ### Configurar um endereço permanente

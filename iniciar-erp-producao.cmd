@@ -4,6 +4,14 @@ set "COOKIE_SECURE=true"
 set "PORT=3001"
 
 echo Preparando a versao de producao do RodoERP...
+call npm run db:deploy
+if errorlevel 1 (
+  echo.
+  echo Nao foi possivel atualizar o banco. Confira a DATABASE_URL e tente novamente.
+  pause
+  exit /b 1
+)
+
 call npm run build
 if errorlevel 1 (
   echo.
